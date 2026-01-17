@@ -58,6 +58,35 @@ export type ClientCertificate = {
   passphrase?: string;
 };
 
+export type RealityMode = 'passthrough' | 'immersive' | 'surround';
+export type WindowLayout = 'arc' | 'grid' | 'cascade' | 'circle' | 'custom';
+
+export type SpatialPosition = {
+  x: number;
+  y: number;
+  z: number;
+};
+
+export type SpatialEnvironment = {
+  name: string;
+  sky?: string;
+  ground?: string;
+  lighting?: {
+    ambient?: number;
+    intensity?: number;
+  };
+  aiSkybox?: string;
+};
+
+export type SpatialContextOptions = {
+  enabled: boolean;
+  maxWindows?: number;
+  environment?: SpatialEnvironment;
+  realityMode?: RealityMode;
+  defaultLayout?: WindowLayout;
+  windowFollow?: boolean;
+};
+
 export type BrowserContextOptions = Omit<channels.BrowserNewContextOptions, 'viewport' | 'noDefaultViewport' | 'extraHTTPHeaders' | 'clientCertificates' | 'storageState' | 'recordHar' | 'colorScheme' | 'reducedMotion' | 'forcedColors' | 'acceptDownloads' | 'contrast'> & {
   viewport?: Size | null;
   extraHTTPHeaders?: Headers;
@@ -83,6 +112,7 @@ export type BrowserContextOptions = Omit<channels.BrowserNewContextOptions, 'vie
   contrast?: 'more' | 'no-preference' | null;
   acceptDownloads?: boolean;
   clientCertificates?: ClientCertificate[];
+  spatial?: SpatialContextOptions;
 };
 
 type LaunchOverrides = {

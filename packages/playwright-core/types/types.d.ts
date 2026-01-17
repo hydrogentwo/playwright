@@ -9504,6 +9504,13 @@ export interface BrowserContext {
    */
   request: APIRequestContext;
 
+  /**
+   * Spatial computing API for multi-window VR/MR workspaces.
+   * Inspired by Fluid.so's infinite canvas paradigm.
+   * Only available when context is created with spatial.enabled = true.
+   */
+  spatial?: SpatialAPI;
+
   tracing: Tracing;
 
   [Symbol.asyncDispose](): Promise<void>;
@@ -22363,6 +22370,13 @@ export interface BrowserContextOptions {
    *
    */
   viewport?: null|ViewportSize;
+
+  /**
+   * Enable spatial computing mode for multi-window VR/MR workspaces.
+   * When enabled, provides access to the spatial API for managing windows in 3D space.
+   * Inspired by Fluid.so's infinite canvas paradigm.
+   */
+  spatial?: SpatialContextOptions;
 }
 
 export interface ViewportSize {
@@ -22727,6 +22741,156 @@ type Devices = {
   "Desktop Edge": DeviceDescriptor;
   "Desktop Firefox": DeviceDescriptor;
   [key: string]: DeviceDescriptor;
+}
+
+/**
+ * Spatial computing types for FluidOS-style multi-window VR/MR workspaces
+ */
+
+export type RealityMode = 'passthrough' | 'immersive' | 'surround';
+export type WindowLayout = 'arc' | 'grid' | 'cascade' | 'circle' | 'custom';
+
+export interface SpatialPosition {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface SpatialEnvironment {
+  name: string;
+  sky?: string;
+  ground?: string;
+  lighting?: {
+    ambient?: number;
+    intensity?: number;
+  };
+  aiSkybox?: string;
+}
+
+export interface SpatialContextOptions {
+  enabled: boolean;
+  maxWindows?: number;
+  environment?: SpatialEnvironment;
+  realityMode?: RealityMode;
+  defaultLayout?: WindowLayout;
+  windowFollow?: boolean;
+}
+
+export interface ArrangeWindowsOptions {
+  layout: WindowLayout;
+  positions?: SpatialPosition[];
+  spacing?: number;
+  radius?: number;
+}
+
+/**
+ * SpatialAPI provides multi-window workspace management for VR/MR environments.
+ * Inspired by Fluid.so's infinite canvas paradigm.
+ */
+export interface SpatialAPI {
+  /**
+   * Create a new spatial window at the specified position.
+   * @param options Window configuration
+   * @returns The created page
+   */
+  createWindow(options?: {
+    url?: string;
+    position?: SpatialPosition;
+    size?: { width: number; height: number };
+  }): Promise<Page>;
+
+  /**
+   * Close a spatial window.
+   * @param page The page to close
+   */
+  closeWindow(page: Page): Promise<boolean>;
+
+  /**
+   * Get all spatial windows.
+   */
+  readonly windows: Page[];
+
+  /**
+   * Get the number of open spatial windows.
+   */
+  readonly windowCount: number;
+
+  /**
+   * Get spatial information for a page.
+   * @param page The page to query
+   */
+  getWindowInfo(page: Page): { position: SpatialPosition; size: { width: number; height: number } } | null;
+
+  /**
+   * Move a window to a new 3D position.
+   * @param page The page to move
+   * @param position New 3D position
+   */
+  moveWindow(page: Page, position: SpatialPosition): Promise<boolean>;
+
+  /**
+   * Resize a window.
+   * @param page The page to resize
+   * @param size New window size
+   */
+  resizeWindow(page: Page, size: { width: number; height: number }): Promise<boolean>;
+
+  /**
+   * Auto-arrange all windows using a layout strategy.
+   * @param options Layout configuration
+   */
+  arrangeWindows(options: ArrangeWindowsOptions): Promise<void>;
+
+  /**
+   * Set the VR environment.
+   * @param environment Environment configuration
+   */
+  setEnvironment(environment: SpatialEnvironment): Promise<void>;
+
+  /**
+   * Get the current VR environment.
+   */
+  getEnvironment(): SpatialEnvironment | null;
+
+  /**
+   * Set reality blending mode.
+   * @param mode Reality mode (passthrough, immersive, surround)
+   */
+  setRealityMode(mode: RealityMode): Promise<void>;
+
+  /**
+   * Get current reality blending mode.
+   */
+  getRealityMode(): RealityMode;
+
+  /**
+   * Save the current workspace configuration.
+   * @param name Workspace name
+   */
+  saveWorkspace(name: string): Promise<void>;
+
+  /**
+   * Load a previously saved workspace.
+   * @param name Workspace name
+   */
+  loadWorkspace(name: string): Promise<void>;
+
+  /**
+   * List all saved workspaces.
+   * @returns Array of workspace names
+   */
+  listWorkspaces(): string[];
+
+  /**
+   * Delete a saved workspace.
+   * @param name Workspace name
+   */
+  deleteWorkspace(name: string): boolean;
+
+  /**
+   * Close all spatial windows.
+   */
+  closeAllWindows(): Promise<void>;
 }
 
 export interface ChromiumBrowserContext extends BrowserContext { }

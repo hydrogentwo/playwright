@@ -38,6 +38,7 @@ import { RecorderApp } from './recorder/recorderApp';
 import * as storageScript from './storageScript';
 import * as consoleApiSource from '../generated/consoleApiSource';
 import { Tracing } from './trace/recorder/tracing';
+import { SpatialContext } from './spatial/spatialContext';
 
 import type { Artifact } from './artifact';
 import type { Browser, BrowserOptions } from './browser';
@@ -97,6 +98,7 @@ export abstract class BrowserContext extends SdkObject {
   _closeReason: string | undefined;
   readonly clock: Clock;
   _clientCertificatesProxy: ClientCertificatesProxy | undefined;
+  readonly spatial?: SpatialContext;
 
   constructor(browser: Browser, options: types.BrowserContextOptions, browserContextId: string | undefined) {
     super(browser, 'browser-context');
@@ -114,6 +116,10 @@ export abstract class BrowserContext extends SdkObject {
 
     this.tracing = new Tracing(this, browser.options.tracesDir);
     this.clock = new Clock(this);
+
+    // Initialize spatial context if enabled
+    if (this._options.spatial?.enabled)
+      (this as any).spatial = new SpatialContext(this, this._options.spatial);
   }
 
   isPersistentContext(): boolean {
@@ -466,6 +472,10 @@ export abstract class BrowserContext extends SdkObject {
       for (const harRecorder of this._harRecorders.values())
         await harRecorder.flush();
       await this.tracing.flush();
+
+      // Cleanup spatial context if enabled
+      if (this.spatial)
+        await this.spatial._dispose();
 
       // Cleanup.
       const promises: Promise<void>[] = [];

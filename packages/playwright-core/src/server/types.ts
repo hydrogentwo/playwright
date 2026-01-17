@@ -18,6 +18,7 @@
 import type { HeadersArray, Point, Size, TimeoutOptions } from '../utils/isomorphic/types';
 export type { HeadersArray, Point, Quad, Rect, Size, TimeoutOptions } from '../utils/isomorphic/types';
 import type * as channels from '@protocol/channels';
+import type { SpatialContextOptions } from './spatial/spatialTypes';
 
 export type StrictOptions = {
   strict?: boolean,
@@ -160,6 +161,7 @@ export type LaunchOptions = channels.BrowserTypeLaunchOptions & {
 export type BrowserContextOptions = channels.BrowserNewContextOptions & {
   proxyOverride?: ProxySettings;
   internalIgnoreHTTPSErrors?: boolean;
+  spatial?: SpatialContextOptions;
 };
 
 export type ProtocolLogger = (direction: 'send' | 'receive', message: object) => void;
